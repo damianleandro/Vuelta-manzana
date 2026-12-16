@@ -1,0 +1,12 @@
+{
+  "appId": "com.vueltamanzana.app",
+  "appName": "Vuelta Manzana",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FFFBF7"
+  }
+}

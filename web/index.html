@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content =
+          localStorage.getItem('vm_color_scheme') ?? 'light dark';
+      } catch {}
+    </script>
+    <title>Vuelta Manzana — Comercios locales, ofertas de hoy y oficios de barrio</title>
+    <meta
+      name="description"
+      content="Directorio comunitario de comercios de barrio, ofertas relámpago de hoy, pedidos directos por WhatsApp, reseñas vecinales y kit QR de mostrador en Buenos Aires y Madrid."
+    />
+    <meta name="theme-color" content="#D94E28" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell"></div>
+
+    <!-- Native modal dialogs (accessible, top-layer, light-dismiss) -->
+    <dialog id="shop-detail-dialog" class="vm-dialog vm-dialog--sheet" closedby="any" aria-labelledby="shop-detail-title"></dialog>
+    <dialog id="quote-dialog" class="vm-dialog vm-dialog--sheet" closedby="any" aria-labelledby="quote-dialog-title"></dialog>
+    <dialog id="review-dialog" class="vm-dialog" closedby="any" aria-labelledby="review-dialog-title"></dialog>
+    <dialog id="qr-poster-dialog" class="vm-dialog" closedby="any" aria-labelledby="qr-poster-title"></dialog>
+    <dialog id="mobile-qr-dialog" class="vm-dialog" closedby="any" aria-labelledby="mobile-qr-title"></dialog>
+
+    <!-- Live toast feedback -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

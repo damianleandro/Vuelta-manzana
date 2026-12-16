@@ -1,3 +1,21 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users/{userId}/bookings/{bookingId}
+//   - Strictly owner-only (isOwner(userId)) read/write bookings with state machine transitions.
+//
+// Collection: shops/{shopId}
+//   - Publicly readable when published == true; unpublished drafts readable only by ownerId.
+//   - Create/update/delete restricted to authenticated ownerId == request.auth.uid.
+//   - Optional storefrontPhotoUrl: null or https:// URL string (<= 500 chars).
+//
+// Collection: reviews/{reviewId}
+//   - Publicly readable when published == true.
+//   - Create/delete restricted to authenticated authorId == request.auth.uid; updates denied.
+//   - Optional verifiedPurchase: bool.
+//
+// ===============================================================
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -34,7 +52,7 @@ service cloud.firestore {
 
     function isValidCategory(category) {
       return category in [
-        'ALMACEN', 'PANADERIA', 'VERDULERIA', 'FERRETERIA',
+        'ALMACEN', 'PANADERIA', 'VERDULERIA', 'FERRETERIA', 'LIBRERIA',
         'FLETE', 'PLOMERIA', 'ELECTRICIDAD', 'CERRAJERIA',
         'LIMPIEZA', 'PINTURA', 'AIRE_ACONDICIONADO', 'JARDINERIA'
       ];
@@ -99,6 +117,7 @@ service cloud.firestore {
         (!('firstPurchaseCoupon' in data) || data.firstPurchaseCoupon == null || (data.firstPurchaseCoupon is string && data.firstPurchaseCoupon.size() <= 60)) &&
         (!('claimedFromListingId' in data) || data.claimedFromListingId == null || (data.claimedFromListingId is string && data.claimedFromListingId.size() >= 1 && data.claimedFromListingId.size() <= 100)) &&
         (!('whatsappHandle' in data) || data.whatsappHandle == null || (data.whatsappHandle is string && data.whatsappHandle.size() <= 60)) &&
+        (!('storefrontPhotoUrl' in data) || data.storefrontPhotoUrl == null || (data.storefrontPhotoUrl is string && data.storefrontPhotoUrl.size() <= 500 && data.storefrontPhotoUrl.matches('^https://.*'))) &&
         data.bio is string && data.bio.size() <= 300 &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp && data.updatedAt <= request.time;
@@ -114,6 +133,7 @@ service cloud.firestore {
         data.tags is list && data.tags.size() <= 4 &&
         (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40)) &&
         data.comment is string && data.comment.size() <= 280 &&
+        (!('verifiedPurchase' in data) || data.verifiedPurchase is bool) &&
         data.published is bool &&
         data.createdAt is timestamp && data.createdAt <= request.time;
     }
@@ -166,11 +186,11 @@ service cloud.firestore {
 
     // 2. Shared community local shops & services directory
     match /shops/{shopId} {
-      allow get: if isSignedIn() && isValidId(shopId) &&
-        (existing().published == true || existing().ownerId == request.auth.uid);
+      allow get: if isValidId(shopId) &&
+        (existing().published == true || (isSignedIn() && existing().ownerId == request.auth.uid));
 
-      allow list: if isSignedIn() &&
-        (resource.data.published == true || resource.data.ownerId == request.auth.uid);
+      allow list: if resource.data.published == true ||
+        (isSignedIn() && resource.data.ownerId == request.auth.uid);
 
       allow create: if isSignedIn() &&
         isValidId(shopId) &&
@@ -187,7 +207,7 @@ service cloud.firestore {
           'vehicleType', 'availableNow', 'published', 'openHour', 'closeHour',
           'dailyOfferTitle', 'dailyOfferDiscount', 'featuredProducts',
           'firstPurchaseCoupon', 'claimedFromListingId', 'whatsappHandle',
-          'bio', 'createdAt', 'updatedAt'
+          'storefrontPhotoUrl', 'bio', 'createdAt', 'updatedAt'
         ]) &&
         incoming().createdAt <= request.time &&
         isValidShop(incoming(), request.auth.uid);
@@ -206,7 +226,7 @@ service cloud.firestore {
             'name', 'tradeHeadline', 'basePrice', 'perKmRate', 'availableNow',
             'published', 'openHour', 'closeHour', 'dailyOfferTitle',
             'dailyOfferDiscount', 'featuredProducts', 'firstPurchaseCoupon',
-            'whatsappHandle', 'bio', 'updatedAt'
+            'whatsappHandle', 'storefrontPhotoUrl', 'bio', 'updatedAt'
           ])
         );
 
@@ -215,8 +235,8 @@ service cloud.firestore {
 
     // 3. Community neighbor reviews
     match /reviews/{reviewId} {
-      allow get: if isSignedIn() && isValidId(reviewId) && existing().published == true;
-      allow list: if isSignedIn() && resource.data.published == true;
+      allow get: if isValidId(reviewId) && existing().published == true;
+      allow list: if resource.data.published == true;
 
       allow create: if isSignedIn() &&
         isValidId(reviewId) &&
@@ -228,7 +248,7 @@ service cloud.firestore {
         ]) &&
         incoming().keys().hasOnly([
           'shopId', 'shopName', 'cityId', 'authorId', 'authorName',
-          'rating', 'tags', 'comment', 'published', 'createdAt'
+          'rating', 'tags', 'comment', 'verifiedPurchase', 'published', 'createdAt'
         ]) &&
         isValidReview(incoming(), request.auth.uid);
 

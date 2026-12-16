@@ -1,0 +1,18 @@
+{
+  "name": "vuelta-manzana-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vuelta Manzana — Versión Web & PWA (lista para publicar en Android vía TWA / Capacitor)",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Vuelta Manzana — Comercios y Oficios de Barrio",
+  "short_name": "Vuelta Manzana",
+  "description": "Directorio vecinal en tiempo real, ofertas de hoy, pedidos directos por WhatsApp y kit QR para comercios de barrio en Buenos Aires y Madrid.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFBF7",
+  "theme_color": "#D94E28",
+  "lang": "es-AR",
+  "categories": ["shopping", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ofertas de hoy",
+      "short_name": "Ofertas",
+      "url": "./?tab=explore&offers=1"
+    },
+    {
+      "name": "Mapa del barrio",
+      "short_name": "Mapa",
+      "url": "./?tab=map"
+    },
+    {
+      "name": "Modo Comercio",
+      "short_name": "Mi Local",
+      "url": "./?tab=merchant"
+    }
+  ]
+}
