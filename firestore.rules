@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCity(cityId) {
+      return cityId in ['BUENOS_AIRES', 'MADRID'];
+    }
+
+    function isValidCategory(category) {
+      return category in [
+        'ALMACEN', 'PANADERIA', 'VERDULERIA', 'FERRETERIA',
+        'FLETE', 'PLOMERIA', 'ELECTRICIDAD', 'CERRAJERIA',
+        'LIMPIEZA', 'PINTURA', 'AIRE_ACONDICIONADO', 'JARDINERIA'
+      ];
+    }
+
+    function isValidModality(modality) {
+      return modality in ['POINT_TO_POINT', 'ON_SITE', 'EMERGENCY_24H', 'SCHEDULED'];
+    }
+
+    function isValidVehicle(vehicleType) {
+      return vehicleType in ['MOTO_CARGO', 'UTILITARIO', 'FURGON', 'CAMION_CHICO'];
+    }
+
+    function isValidBookingStatus(status) {
+      return status in ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
+    }
+
+    function isValidBooking(data, ownerUid) {
+      return data.userId is string && data.userId == ownerUid && data.userId.size() <= 128 &&
+        isValidCity(data.cityId) &&
+        data.providerId is string && data.providerId.size() >= 1 && data.providerId.size() <= 100 &&
+        data.providerName is string && data.providerName.size() >= 1 && data.providerName.size() <= 120 &&
+        isValidCategory(data.category) &&
+        isValidModality(data.modality) &&
+        data.originNeighborhood is string && data.originNeighborhood.size() >= 1 && data.originNeighborhood.size() <= 100 &&
+        (!('destinationNeighborhood' in data) || data.destinationNeighborhood == null || (data.destinationNeighborhood is string && data.destinationNeighborhood.size() <= 100)) &&
+        data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 500 &&
+        data.estimatedMinutes is int && data.estimatedMinutes >= 0 && data.estimatedMinutes <= 1440 &&
+        (!('vehicleType' in data) || data.vehicleType == null || isValidVehicle(data.vehicleType)) &&
+        data.helpersCount is int && data.helpersCount >= 0 && data.helpersCount <= 6 &&
+        data.urgentMode is bool &&
+        data.currencyCode in ['ARS', 'EUR'] &&
+        data.totalPrice is int && data.totalPrice > 0 && data.totalPrice <= 100000000 &&
+        data.breakdownSummary is string && data.breakdownSummary.size() >= 1 && data.breakdownSummary.size() <= 400 &&
+        (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 300)) &&
+        isValidBookingStatus(data.status) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidShop(data, expectedOwnerUid) {
+      return data.ownerId is string && data.ownerId == expectedOwnerUid && data.ownerId.size() <= 128 &&
+        isValidCity(data.cityId) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.tradeHeadline is string && data.tradeHeadline.size() >= 2 && data.tradeHeadline.size() <= 140 &&
+        isValidCategory(data.category) &&
+        isValidModality(data.modality) &&
+        data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 80 &&
+        data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+        data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+        data.basePrice is int && data.basePrice >= 1 && data.basePrice <= 50000000 &&
+        data.perKmRate is int && data.perKmRate >= 0 && data.perKmRate <= 1000000 &&
+        (!('vehicleType' in data) || data.vehicleType == null || isValidVehicle(data.vehicleType)) &&
+        data.availableNow is bool &&
+        data.published is bool &&
+        data.openHour is int && data.openHour >= 0 && data.openHour <= 23 &&
+        data.closeHour is int && data.closeHour >= 0 && data.closeHour <= 24 &&
+        (!('dailyOfferTitle' in data) || data.dailyOfferTitle == null || (data.dailyOfferTitle is string && data.dailyOfferTitle.size() <= 120)) &&
+        (!('dailyOfferDiscount' in data) || data.dailyOfferDiscount == null || (data.dailyOfferDiscount is string && data.dailyOfferDiscount.size() <= 40)) &&
+        data.featuredProducts is list && data.featuredProducts.size() <= 5 &&
+        (data.featuredProducts.size() == 0 || (data.featuredProducts[0] is string && data.featuredProducts[0].size() <= 80)) &&
+        (!('firstPurchaseCoupon' in data) || data.firstPurchaseCoupon == null || (data.firstPurchaseCoupon is string && data.firstPurchaseCoupon.size() <= 60)) &&
+        (!('claimedFromListingId' in data) || data.claimedFromListingId == null || (data.claimedFromListingId is string && data.claimedFromListingId.size() >= 1 && data.claimedFromListingId.size() <= 100)) &&
+        (!('whatsappHandle' in data) || data.whatsappHandle == null || (data.whatsappHandle is string && data.whatsappHandle.size() <= 60)) &&
+        data.bio is string && data.bio.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReview(data, expectedAuthorUid) {
+      return data.shopId is string && data.shopId.size() >= 1 && data.shopId.size() <= 100 &&
+        data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 120 &&
+        isValidCity(data.cityId) &&
+        data.authorId is string && data.authorId == expectedAuthorUid && data.authorId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.tags is list && data.tags.size() <= 4 &&
+        (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40)) &&
+        data.comment is string && data.comment.size() <= 280 &&
+        data.published is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // 1. User-scoped bookings
+    match /users/{userId}/bookings/{bookingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(bookingId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(bookingId) &&
+        incoming().keys().hasAll([
+          'userId', 'cityId', 'providerId', 'providerName', 'category',
+          'modality', 'originNeighborhood', 'distanceKm', 'estimatedMinutes',
+          'helpersCount', 'urgentMode', 'currencyCode', 'totalPrice',
+          'breakdownSummary', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'cityId', 'providerId', 'providerName', 'category',
+          'modality', 'originNeighborhood', 'destinationNeighborhood',
+          'distanceKm', 'estimatedMinutes', 'vehicleType', 'helpersCount',
+          'urgentMode', 'currencyCode', 'totalPrice', 'breakdownSummary',
+          'notes', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt <= request.time &&
+        incoming().status == 'CONFIRMED' &&
+        isValidBooking(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        !(existing().status in ['COMPLETED', 'CANCELLED']) &&
+        (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            (
+              (existing().status == 'CONFIRMED' && incoming().status in ['IN_PROGRESS', 'COMPLETED', 'CANCELLED']) ||
+              (existing().status == 'IN_PROGRESS' && incoming().status in ['COMPLETED', 'CANCELLED'])
+            )
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isOwner(userId) && isValidId(bookingId);
+    }
+
+    // 2. Shared community local shops & services directory
+    match /shops/{shopId} {
+      allow get: if isSignedIn() && isValidId(shopId) &&
+        (existing().published == true || existing().ownerId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+        (resource.data.published == true || resource.data.ownerId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(shopId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'ownerId', 'cityId', 'name', 'tradeHeadline', 'category', 'modality',
+          'neighborhood', 'latitude', 'longitude', 'basePrice', 'perKmRate',
+          'availableNow', 'published', 'openHour', 'closeHour', 'featuredProducts',
+          'bio', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'cityId', 'name', 'tradeHeadline', 'category', 'modality',
+          'neighborhood', 'latitude', 'longitude', 'basePrice', 'perKmRate',
+          'vehicleType', 'availableNow', 'published', 'openHour', 'closeHour',
+          'dailyOfferTitle', 'dailyOfferDiscount', 'featuredProducts',
+          'firstPurchaseCoupon', 'claimedFromListingId', 'whatsappHandle',
+          'bio', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt <= request.time &&
+        isValidShop(incoming(), request.auth.uid);
+
+      allow update: if isSignedIn() &&
+        isValidId(shopId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidShop(incoming(), existing().ownerId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action: Toggle live open/available status
+          incoming().diff(existing()).affectedKeys().hasOnly(['availableNow', 'updatedAt']) ||
+          // Action: Update daily flash offer, hours, coupon, or storefront details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'tradeHeadline', 'basePrice', 'perKmRate', 'availableNow',
+            'published', 'openHour', 'closeHour', 'dailyOfferTitle',
+            'dailyOfferDiscount', 'featuredProducts', 'firstPurchaseCoupon',
+            'whatsappHandle', 'bio', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isValidId(shopId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 3. Community neighbor reviews
+    match /reviews/{reviewId} {
+      allow get: if isSignedIn() && isValidId(reviewId) && existing().published == true;
+      allow list: if isSignedIn() && resource.data.published == true;
+
+      allow create: if isSignedIn() &&
+        isValidId(reviewId) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().published == true &&
+        incoming().keys().hasAll([
+          'shopId', 'shopName', 'cityId', 'authorId', 'authorName',
+          'rating', 'tags', 'comment', 'published', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'shopId', 'shopName', 'cityId', 'authorId', 'authorName',
+          'rating', 'tags', 'comment', 'published', 'createdAt'
+        ]) &&
+        isValidReview(incoming(), request.auth.uid);
+
+      allow delete: if isSignedIn() && isValidId(reviewId) && existing().authorId == request.auth.uid;
+    }
+  }
+}

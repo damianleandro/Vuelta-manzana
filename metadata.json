@@ -1,0 +1,6 @@
+{
+  "name": "Vuelta Manzana",
+  "description": "Comercios locales, ofertas del día, fletes y oficios de barrio en Buenos Aires y Madrid con asistente IA, reseñas de vecinos y kit QR para locales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

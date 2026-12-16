@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "BookingRecord": {
+      "title": "BookingRecord",
+      "description": "A confirmed neighborhood order, service, or point-to-point flete booking stored for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "cityId": { "type": "string", "enum": ["BUENOS_AIRES", "MADRID"] },
+        "providerId": { "type": "string" },
+        "providerName": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "ALMACEN", "PANADERIA", "VERDULERIA", "FERRETERIA",
+            "FLETE", "PLOMERIA", "ELECTRICIDAD", "CERRAJERIA",
+            "LIMPIEZA", "PINTURA", "AIRE_ACONDICIONADO", "JARDINERIA"
+          ]
+        },
+        "modality": { "type": "string", "enum": ["POINT_TO_POINT", "ON_SITE", "EMERGENCY_24H", "SCHEDULED"] },
+        "originNeighborhood": { "type": "string" },
+        "destinationNeighborhood": { "type": "string" },
+        "distanceKm": { "type": "number" },
+        "estimatedMinutes": { "type": "integer" },
+        "vehicleType": { "type": "string", "enum": ["MOTO_CARGO", "UTILITARIO", "FURGON", "CAMION_CHICO"] },
+        "helpersCount": { "type": "integer" },
+        "urgentMode": { "type": "boolean" },
+        "currencyCode": { "type": "string", "enum": ["ARS", "EUR"] },
+        "totalPrice": { "type": "integer" },
+        "breakdownSummary": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "cityId", "providerId", "providerName", "category", "modality",
+        "originNeighborhood", "distanceKm", "estimatedMinutes", "helpersCount",
+        "urgentMode", "currencyCode", "totalPrice", "breakdownSummary", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "CommunityShopRecord": {
+      "title": "CommunityShopRecord",
+      "description": "Shared community directory entry for a local shop or neighborhood service published or claimed by a merchant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "cityId": { "type": "string", "enum": ["BUENOS_AIRES", "MADRID"] },
+        "name": { "type": "string" },
+        "tradeHeadline": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "ALMACEN", "PANADERIA", "VERDULERIA", "FERRETERIA",
+            "FLETE", "PLOMERIA", "ELECTRICIDAD", "CERRAJERIA",
+            "LIMPIEZA", "PINTURA", "AIRE_ACONDICIONADO", "JARDINERIA"
+          ]
+        },
+        "modality": { "type": "string", "enum": ["POINT_TO_POINT", "ON_SITE", "EMERGENCY_24H", "SCHEDULED"] },
+        "neighborhood": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "basePrice": { "type": "integer" },
+        "perKmRate": { "type": "integer" },
+        "vehicleType": { "type": "string", "enum": ["MOTO_CARGO", "UTILITARIO", "FURGON", "CAMION_CHICO"] },
+        "availableNow": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "openHour": { "type": "integer" },
+        "closeHour": { "type": "integer" },
+        "dailyOfferTitle": { "type": "string" },
+        "dailyOfferDiscount": { "type": "string" },
+        "featuredProducts": { "type": "array" },
+        "firstPurchaseCoupon": { "type": "string" },
+        "claimedFromListingId": { "type": "string" },
+        "whatsappHandle": { "type": "string" },
+        "bio": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "ownerId", "cityId", "name", "tradeHeadline", "category", "modality",
+        "neighborhood", "latitude", "longitude", "basePrice", "perKmRate",
+        "availableNow", "published", "openHour", "closeHour", "featuredProducts",
+        "bio", "createdAt", "updatedAt"
+      ]
+    },
+    "NeighborReviewRecord": {
+      "title": "NeighborReviewRecord",
+      "description": "Verified neighbor review and quick endorsement tags for a local shop or provider.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "cityId": { "type": "string", "enum": ["BUENOS_AIRES", "MADRID"] },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "tags": { "type": "array" },
+        "comment": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "shopId", "shopName", "cityId", "authorId", "authorName",
+        "rating", "tags", "comment", "published", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRecord" },
+      "description": "User-scoped booking and local order history."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/CommunityShopRecord" },
+      "description": "Shared community directory of local shops, flash offers, and neighborhood services."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/NeighborReviewRecord" },
+      "description": "Community neighbor ratings and endorsement tags."
+    }
+  }
+}

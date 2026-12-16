@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-barriose-b9b6c300-4ebc-4231-b2b8-415e6cd667b0</string>
+    <string name="recaptcha_site_key" translatable="false">6LfXJUkuAAAAAKOC_AYLtIFAVtIU1qHoug71o8Kk</string>
+</resources>
